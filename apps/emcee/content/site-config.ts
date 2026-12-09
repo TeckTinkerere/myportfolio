@@ -24,7 +24,7 @@ export const emceeConfig = {
   location: 'Singapore',
 
   booking: {
-    email: 'aslam040607@gmail.com',
+    email: 'mohamedaslam.of@gmail.com',
     linkedin: 'https://www.linkedin.com/in/mohamed-aslam-abdul',
   },
 } as const

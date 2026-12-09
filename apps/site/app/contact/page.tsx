@@ -34,7 +34,9 @@ export default async function ContactPage({
           </p>
 
           <div className="mt-10">
-            <ContactForm defaultType={defaultType} />
+            {/* Keyed so following a link to another ?type= while on this
+                page resets the form to it, rather than keeping the old one. */}
+            <ContactForm key={defaultType} defaultType={defaultType} />
           </div>
         </div>
 

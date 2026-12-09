@@ -25,6 +25,13 @@ export function MobileNav() {
 
   // A soft navigation does not unmount the sheet, so close it explicitly.
   useEffect(() => setOpen(false), [pathname])
+  // ...and a tap on the link for the page already showing changes no
+  // pathname, so each link closes the sheet itself too.
+  const close = () => setOpen(false)
+
+  // /events is both a primary link and a capability; list it once.
+  const primaryHrefs = new Set<string>(primaryNav.map((item) => item.href))
+  const capabilities = capabilityRoutes.filter((route) => !primaryHrefs.has(route.href))
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -48,6 +55,7 @@ export function MobileNav() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  onClick={close}
                   className="block rounded-md px-3 py-2.5 text-base text-ink transition-colors hover:bg-surface-raised"
                 >
                   {item.label}
@@ -58,10 +66,11 @@ export function MobileNav() {
 
           <p className="label-mono mt-7 px-3 text-ink-muted">Capabilities</p>
           <ul className="mt-2 flex flex-col gap-1">
-            {capabilityRoutes.map((route) => (
+            {capabilities.map((route) => (
               <li key={route.href}>
                 <Link
                   href={route.href}
+                  onClick={close}
                   className="block rounded-md px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink"
                 >
                   {route.label}

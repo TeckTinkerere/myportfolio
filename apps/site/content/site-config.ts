@@ -65,8 +65,12 @@ export const siteConfig = {
    */
   emceeUrl: process.env.NEXT_PUBLIC_EMCEE_URL ?? 'https://emcee.mohdaslam.dev',
 
+  /** Community Host page for AI Builders, deployed separately from apps/aibuilders. */
+  aiBuildersUrl:
+    process.env.NEXT_PUBLIC_AIBUILDERS_URL ?? 'https://aibuilders.mohdaslam.dev',
+
   contact: {
-    email: 'aslam040607@gmail.com',
+    email: 'mohamedaslam.of@gmail.com',
     github: 'https://github.com/TeckTinkerere',
     linkedin: 'https://www.linkedin.com/in/mohamed-aslam-abdul',
   },

@@ -1,7 +1,9 @@
+import { ArrowUpRight } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
 import { LENS_ART } from '@/components/illustrations/art'
+import { getProjectLinks } from '@/components/projects/project-links'
 import { StatusBadge } from '@/components/projects/status-badge'
 import type { PortfolioProject } from '@/lib/content/schema'
 import { cn } from '@/lib/utils'
@@ -35,6 +37,12 @@ export function ProjectCard({
   const fallbackLens = project.lenses.find((lens) => LENS_ART[lens])
   const FallbackArt =
     project.coverImage || !fallbackLens ? undefined : LENS_ART[fallbackLens]
+
+  // The card itself links to the case study; the running site gets its own
+  // control so nobody has to open the case study just to find it.
+  const { live: liveSite } = getProjectLinks(
+    (project.evidence ?? []).filter((link) => link.public),
+  )
 
   return (
     <article
@@ -103,8 +111,24 @@ export function ProjectCard({
             lifted out of that overlay to stay clickable. That is the only
             reason this row has a z-index.
           */}
-          {action ? (
-            <div className="relative z-10 -mb-1 -mr-1 shrink-0">{action}</div>
+          {liveSite || action ? (
+            <div className="relative z-10 -mb-1 -mr-1 flex shrink-0 items-center gap-1">
+              {liveSite ? (
+                <a
+                  href={liveSite.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1 rounded-sm px-2 py-1.5 text-xs font-medium text-accent transition-colors hover:bg-surface-raised"
+                >
+                  {liveSite.type === 'demo' ? 'Demo' : 'Live site'}
+                  <ArrowUpRight aria-hidden className="size-3.5" />
+                  <span className="sr-only">
+                    : {liveSite.label} (opens in a new tab)
+                  </span>
+                </a>
+              ) : null}
+              {action}
+            </div>
           ) : null}
         </div>
       </div>

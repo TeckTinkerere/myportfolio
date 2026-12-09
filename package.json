@@ -14,6 +14,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "verify": "npm run verify --workspaces --if-present"
+    "verify": "npm run verify --workspaces --if-present",
+    "dev:aibuilders": "npm run dev --workspace @mohdaslam/aibuilders"
   }
 }

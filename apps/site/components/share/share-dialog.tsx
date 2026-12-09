@@ -1,8 +1,9 @@
 'use client'
 
 import * as Dialog from '@radix-ui/react-dialog'
-import { ArrowUpRight, Check, Copy, Share2, X } from 'lucide-react'
+import { ArrowRight, Check, Copy, Share2, X } from 'lucide-react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { renderQrSvg } from '@/lib/share/qr'
@@ -42,6 +43,8 @@ export function ShareDialog({
   const [copied, setCopied] = useState(false)
   const [canUseSystemShare, setCanUseSystemShare] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  // On the case study itself, "open the page" would only reload it.
+  const onCanonicalPage = usePathname() === canonicalPath
   const resetTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const qrSvg = useMemo(
@@ -188,15 +191,17 @@ export function ShareDialog({
               </button>
             ) : null}
 
-            <Dialog.Close asChild>
-              <Link
-                href={canonicalPath}
-                className="label-mono inline-flex flex-1 items-center justify-center gap-2 rounded-sm border border-border-strong px-3.5 py-2.5 text-ink transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                Open the page
-                <ArrowUpRight aria-hidden className="size-4" />
-              </Link>
-            </Dialog.Close>
+            {onCanonicalPage ? null : (
+              <Dialog.Close asChild>
+                <Link
+                  href={canonicalPath}
+                  className="label-mono inline-flex flex-1 items-center justify-center gap-2 rounded-sm border border-border-strong px-3.5 py-2.5 text-ink transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Open the page
+                  <ArrowRight aria-hidden className="size-4" />
+                </Link>
+              </Dialog.Close>
+            )}
           </div>
         </Dialog.Content>
       </Dialog.Portal>

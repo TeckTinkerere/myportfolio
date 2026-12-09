@@ -43,12 +43,16 @@ export default async function EventsPage({
   const visible = role === 'all' ? all : all.filter((event) => hasRole(event, role))
 
   // Every figure is counted from the published record, never typed in.
-  const largestAudience = all.find((event) => event.verifiedAudienceSize)?.verifiedAudienceSize
+  // Audience figures are Luma check-in counts, so they are summed and compared as numbers.
+  const audiences = all.map((event) => Number(event.verifiedAudienceSize)).filter((n) => n > 0)
+  const largestAudience = audiences.length ? String(Math.max(...audiences)) : undefined
+  const checkedIn = audiences.reduce((sum, n) => sum + n, 0)
   const stats = [
     { value: String(all.length), label: 'Events' },
     { value: String(all.filter((e) => hasRole(e, 'host-emcee')).length), label: 'Hosted' },
     { value: String(new Set(all.map((e) => e.organiser)).size), label: 'Organisers' },
     ...(largestAudience ? [{ value: largestAudience, label: 'Largest room' }] : []),
+    ...(checkedIn ? [{ value: `${checkedIn}+`, label: 'Checked in' }] : []),
   ]
 
   return (
@@ -169,6 +173,24 @@ export default async function EventsPage({
           <div className="border-t border-border bg-surface-raised p-6 sm:border-l sm:border-t-0">
             <StageIllustration className="transition-transform duration-500 group-hover:scale-[1.02]" />
           </div>
+        </a>
+
+        {/* Most of the record above is AI Builders work; the role has its own page. */}
+        <a
+          href={siteConfig.aiBuildersUrl}
+          className="panel group mt-4 flex flex-col gap-4 rounded-sm p-8 transition-colors hover:border-border-strong sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <p className="label-mono text-accent">Community Host · AI Builders</p>
+            <h2 className="mt-3 font-display text-title font-semibold text-ink">
+              Running AI Builders events with the founder
+            </h2>
+            <p className="mt-2 text-sm text-ink-muted">
+              {all.filter((event) => /AI Builders/.test(event.organiser)).length} events,
+              the role, and the partners we have built with.
+            </p>
+          </div>
+          <span className="label-mono shrink-0 text-accent">Visit the AI Builders page →</span>
         </a>
       </Section>
 

@@ -107,7 +107,7 @@ export async function submitContactForm(
     return {
       status: 'error',
       message:
-        'The contact form is not connected to its email provider yet. Please email me directly in the meantime — the address is just below.',
+        'The contact form is not connected to its email provider yet. Please email me directly in the meantime — the address is on this page.',
       values,
     }
   }

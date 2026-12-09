@@ -8,6 +8,7 @@ import { Section } from '@/components/layout/section'
 import { CaseSpine } from '@/components/system/diagram'
 import { CaseLead } from '@/components/projects/case-lead'
 import { ProjectCard } from '@/components/projects/project-card'
+import { ProjectLinks } from '@/components/projects/project-links'
 import { StatusBadge } from '@/components/projects/status-badge'
 import { ProjectShare } from '@/components/share/project-share'
 import { siteConfig } from '@/content/site-config'
@@ -19,6 +20,19 @@ import {
   getRelatedProjects,
 } from '@/lib/content/queries'
 import { STATUS_LABELS } from '@/lib/content/public-view'
+import type { EvidenceType } from '@/lib/content/schema'
+
+/** The raw enum ("live-site") read as a slug; show words instead. */
+const EVIDENCE_LABELS: Record<EvidenceType, string> = {
+  'live-site': 'Live site',
+  demo: 'Demo',
+  repository: 'Source',
+  'event-page': 'Event page',
+  media: 'Media',
+  'partner-reference': 'Reference',
+  testimonial: 'Testimonial',
+  document: 'Document',
+}
 
 /** Only published projects get a page — private and pending items are absent. */
 export function generateStaticParams() {
@@ -104,6 +118,7 @@ export default async function CaseStudyPage({
           <p className="prose-measure mt-4 text-lg leading-relaxed text-ink-muted">
             {project.oneLiner}
           </p>
+          <ProjectLinks evidence={evidence} className="mt-6" />
         </header>
 
         {project.confidentialityNote ? (
@@ -253,7 +268,7 @@ export default async function CaseStudyPage({
                   rel="noreferrer noopener"
                   className="group inline-flex items-center gap-2 text-sm text-ink hover:text-accent"
                 >
-                  <span className="label-mono text-ink-muted">{link.type}</span>
+                  <span className="label-mono text-ink-muted">{EVIDENCE_LABELS[link.type]}</span>
                   <span className="underline-offset-4 group-hover:underline">
                     {link.label}
                   </span>
