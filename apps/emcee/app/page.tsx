@@ -32,11 +32,13 @@ export default function HomePage() {
   const rooms = [...hostedRooms].sort(
     (a, b) => Number(!!b.audience) - Number(!!a.audience) || b.date.localeCompare(a.date),
   )
-  const largest = hostedRooms.find((room) => room.audience)?.audience
+  const counted = hostedRooms.filter((room) => room.audience).map((room) => Number(room.audience))
+  const largest = counted.length ? String(Math.max(...counted)) : undefined
+  const checkedIn = counted.reduce((sum, n) => sum + n, 0)
 
   return (
     <>
-      <Hero largest={largest} roomCount={hostedRooms.length} />
+      <Hero largest={largest} checkedIn={checkedIn} roomCount={hostedRooms.length} />
       <Rooms rooms={rooms} />
       <Approach />
       <RunSheets />
@@ -45,10 +47,11 @@ export default function HomePage() {
   )
 }
 
-function Hero({ largest, roomCount }: { largest?: string; roomCount: number }) {
+function Hero({ largest, checkedIn, roomCount }: { largest?: string; checkedIn: number; roomCount: number }) {
   const stats = [
     { value: String(roomCount), label: 'Rooms led' },
     ...(largest ? [{ value: largest, label: 'Largest audience' }] : []),
+    ...(checkedIn ? [{ value: `${checkedIn}+`, label: 'People checked in' }] : []),
     { value: String(formats.length), label: 'Formats' },
   ]
 

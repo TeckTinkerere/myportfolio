@@ -1,0 +1,19 @@
+{
+  "name": "Daytona HackSprint Singapore: SWITCH Edition",
+  "organiser": "AI Builders × Daytona",
+  "date": "2026-10-31",
+  "role": "host-emcee",
+  "roleLabel": "Host / Emcee",
+  "summary": "Hosted a production-AI hackathon at SMU with Daytona, Neo4j and Nosana.",
+  "responsibilities": [
+    "Hosted the programme for 77 checked-in participants."
+  ],
+  "verifiedAudienceSize": "77",
+  "visibility": "public",
+  "permissionStatus": "not-required",
+  "hasDetailPage": false,
+  "testimonial": {
+    "discriminant": false,
+    "value": null
+  }
+}

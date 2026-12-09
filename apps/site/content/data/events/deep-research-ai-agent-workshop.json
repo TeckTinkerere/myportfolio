@@ -21,5 +21,6 @@
   "testimonial": {
     "discriminant": false,
     "value": null
-  }
+  },
+  "verifiedAudienceSize": "5"
 }

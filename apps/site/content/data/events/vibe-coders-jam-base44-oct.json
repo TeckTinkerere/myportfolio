@@ -1,0 +1,19 @@
+{
+  "name": "Vibe Coders Jam Session feat. Base44",
+  "organiser": "AI Builders × Base44",
+  "date": "2026-10-01",
+  "role": "host-emcee",
+  "roleLabel": "Host / Emcee",
+  "summary": "Ran a hands-on build night that filled to capacity, with a waitlist of 52.",
+  "responsibilities": [
+    "Hosted a build night pairing participants to ship apps with Base44."
+  ],
+  "verifiedAudienceSize": "43",
+  "visibility": "public",
+  "permissionStatus": "not-required",
+  "hasDetailPage": false,
+  "testimonial": {
+    "discriminant": false,
+    "value": null
+  }
+}
