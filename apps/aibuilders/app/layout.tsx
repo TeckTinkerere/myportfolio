@@ -1,30 +1,16 @@
 import { Analytics } from '@vercel/analytics/next'
-import { ThemeProvider } from '@mohdaslam/ui/theme-provider'
-import { ThemeToggle } from '@mohdaslam/ui/theme-toggle'
 import { cn } from '@mohdaslam/ui/cn'
 import type { Metadata, Viewport } from 'next'
-import { Archivo, Geist, IBM_Plex_Mono } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import Link from 'next/link'
 
 import { contactHref, siteConfig } from '@/content/site-config'
 
 import './globals.css'
 
-// Same three faces as the portfolio and the emcee site. next/font must be
-// called from the app itself for the files to be self-hosted.
-const sans = Geist({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
-const display = Archivo({
-  subsets: ['latin'],
-  axes: ['wdth'],
-  variable: '--font-display',
-  display: 'swap',
-})
-const mono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-mono',
-  display: 'swap',
-})
+// Inter, the face theaibuilders.dev uses. Mapped to both the sans and the
+// display variables so the shared utilities resolve to it.
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
 
 const NAV = [
   { href: '/#role', label: 'Role' },
@@ -52,91 +38,91 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f3ec' },
-    { media: '(prefers-color-scheme: dark)', color: '#06070a' },
-  ],
+  themeColor: '#000000',
+  colorScheme: 'dark',
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en-SG"
-      suppressHydrationWarning
-      className={cn(sans.variable, mono.variable, display.variable)}
-    >
-      <body className="min-h-dvh">
-        <ThemeProvider>
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-contrast"
-          >
-            Skip to content
-          </a>
+    <html lang="en-SG" className={cn('dark', inter.variable)}>
+      <body className="min-h-dvh bg-black font-sans text-white antialiased">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black"
+        >
+          Skip to content
+        </a>
 
-          <div className="flex min-h-dvh flex-col">
-            <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-              <div className="container flex h-16 items-center justify-between gap-4">
-                <Link href="/" className="label-mono truncate text-ink transition-colors hover:text-accent">
-                  {siteConfig.name}
-                </Link>
-                <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
-                  {NAV.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="hidden rounded-sm px-2.5 py-1.5 text-sm text-ink-muted transition-colors hover:text-ink md:inline-block"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                  <a
-                    href={contactHref}
-                    className="ml-1 whitespace-nowrap rounded-sm bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90"
+        <div className="flex min-h-dvh flex-col">
+          <header className="fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-black/80 to-transparent backdrop-blur-[2px]">
+            <div className="container flex h-16 items-center justify-between gap-4">
+              <Link href="/" className="truncate text-base font-bold tracking-tight text-white">
+                Mohamed Aslam <span className="font-medium text-white/50">· AI Builders</span>
+              </Link>
+              <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
+                {NAV.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-white/80 transition-colors hover:text-white md:inline-block"
                   >
-                    <span className="sm:hidden">Contact</span>
-                    <span className="hidden sm:inline">Get in touch</span>
-                  </a>
-                  <ThemeToggle />
-                </nav>
-              </div>
-            </header>
+                    {item.label}
+                  </Link>
+                ))}
+                <a
+                  href={contactHref}
+                  className="ml-2 whitespace-nowrap rounded-md bg-white px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-white/90"
+                >
+                  Get in touch
+                </a>
+              </nav>
+            </div>
+          </header>
 
-            <main id="main" className="flex-1">
-              {children}
-            </main>
+          <main id="main" className="flex-1">
+            {children}
+          </main>
 
-            <footer className="border-t border-border">
-              <div className="container flex flex-wrap items-center justify-between gap-4 py-8 text-xs text-ink-muted">
-                <p>
-                  {siteConfig.owner} — {siteConfig.role} · {siteConfig.location}
+          <footer className="border-t border-white/10">
+            <div className="container flex flex-col gap-4 py-10 text-sm text-gray-400 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold text-white">
+                  {siteConfig.owner} — {siteConfig.role}
                 </p>
-                <div className="flex flex-wrap gap-5">
+                {/* Personal page in the community's colours — say so plainly. */}
+                <p className="mt-1">
+                  Personal page, not the official AI Builders site. For events and membership,
+                  visit{' '}
                   <a
-                    href={`mailto:${siteConfig.contact.email}`}
-                    className="text-accent underline-offset-4 hover:underline"
-                  >
-                    Email
-                  </a>
-                  <a
-                    href={siteConfig.contact.linkedin}
+                    href="https://www.theaibuilders.dev"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-accent underline-offset-4 hover:underline"
+                    className="text-blue-300 underline-offset-4 hover:underline"
                   >
-                    LinkedIn
+                    theaibuilders.dev
                   </a>
-                  <a
-                    href={siteConfig.portfolioUrl}
-                    className="text-accent underline-offset-4 hover:underline"
-                  >
-                    Portfolio
-                  </a>
-                </div>
+                  .
+                </p>
               </div>
-            </footer>
-          </div>
-        </ThemeProvider>
+              <div className="flex flex-wrap gap-2">
+                <a href={`mailto:${siteConfig.contact.email}`} className="rounded-full bg-neutral-900 px-4 py-2 text-white transition-colors hover:bg-neutral-800">
+                  Email
+                </a>
+                <a
+                  href={siteConfig.contact.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full bg-neutral-900 px-4 py-2 text-white transition-colors hover:bg-neutral-800"
+                >
+                  LinkedIn
+                </a>
+                <a href={siteConfig.portfolioUrl} className="rounded-full bg-neutral-900 px-4 py-2 text-white transition-colors hover:bg-neutral-800">
+                  Portfolio
+                </a>
+              </div>
+            </div>
+          </footer>
+        </div>
         <Analytics />
       </body>
     </html>

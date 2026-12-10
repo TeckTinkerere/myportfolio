@@ -1,10 +1,4 @@
-import { ArrowUpRight, Mail } from 'lucide-react'
-import {
-  ChecklistIllustration,
-  CommunityIllustration,
-  MicIllustration,
-} from '@mohdaslam/ui/illustrations'
-import { Section, SectionHeader } from '@mohdaslam/ui/section'
+import { ArrowRight, ClipboardList, Mail, Mic, Users } from 'lucide-react'
 import Image from 'next/image'
 
 import { events, workStages } from '@/content/events'
@@ -17,7 +11,7 @@ function formatDate(date: string) {
   return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`
 }
 
-const STAGE_ART = [ChecklistIllustration, MicIllustration, CommunityIllustration]
+const STAGE_ICONS = [ClipboardList, Mic, Users]
 
 export default function HomePage() {
   // Every figure is counted from the record, never typed in.
@@ -36,184 +30,180 @@ export default function HomePage() {
 
   return (
     <>
-      <div className="relative overflow-hidden">
-        <div aria-hidden className="grid-backdrop pointer-events-none absolute inset-0 opacity-60" />
-        <Section className="relative pt-10 sm:pt-14">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
-            <div className="hero-seq">
-              <p className="label-mono text-accent">
-                {siteConfig.role} · {siteConfig.location}
-              </p>
-              <h1 className="mt-5 font-display text-display font-semibold text-ink">
-                {siteConfig.headline}
-              </h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-muted">
-                As a Community Host, I work closely with the founder of AI Builders to plan and
-                run its workshops, build nights and hackathons, from the Luma listing to the
-                closing announcement.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a
-                  href={contactHref}
-                  className="inline-flex items-center gap-2.5 rounded-sm bg-accent px-5 py-3 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90"
-                >
-                  <Mail aria-hidden className="size-4" />
-                  Partner or speak at an event
-                </a>
-                <a
-                  href="#events"
-                  className="inline-flex items-center gap-2.5 rounded-sm border border-border-strong px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-surface-raised"
-                >
-                  See the events
-                </a>
-              </div>
+      {/* Hero: full-bleed photo under a dark scrim, centred headline. */}
+      <section className="relative flex min-h-[92dvh] items-center justify-center overflow-hidden bg-black">
+        <Image
+          src="/images/on-stage.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-top opacity-40"
+        />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black" />
 
-              <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-4">
-                {stats.map((stat) => (
-                  <div key={stat.label} className="flex flex-col-reverse bg-surface p-4">
-                    <dt className="label-mono mt-1 text-ink-muted">{stat.label}</dt>
-                    <dd className="tnum font-display text-3xl font-semibold text-accent">
-                      {stat.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-3 text-xs text-ink-muted">
-                Luma check-in counts across AI Builders events since {formatDate(first.date)}.
-              </p>
-            </div>
-
-            <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-sm border border-border bg-surface-raised">
-              <Image
-                src="/images/on-stage.jpg"
-                alt={`${siteConfig.owner} speaking at a technology workshop`}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 24rem"
-                className="object-cover object-top"
-              />
-            </div>
+        <div className="container relative z-10 pb-16 pt-28 text-center">
+          <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm font-medium text-gray-300">
+            <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+            {siteConfig.role} · {siteConfig.location}
+          </p>
+          <h1 className="mx-auto mt-8 max-w-5xl text-5xl font-bold leading-[1.05] tracking-[-0.025em] text-white sm:text-7xl lg:text-8xl">
+            I host AI Builders events
+            <span className="block text-accent">in Singapore.</span>
+          </h1>
+          <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-gray-300">
+            As a Community Host, I work closely with the founder of AI Builders to plan and run
+            its workshops, build nights and hackathons, from the Luma listing to the closing
+            announcement.
+          </p>
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <a href={contactHref} className="btn-primary">
+              <Mail aria-hidden className="size-4" />
+              Partner or speak at an event
+            </a>
+            <a href="#events" className="btn-ghost">
+              See the events
+              <ArrowRight aria-hidden className="size-4" />
+            </a>
           </div>
-        </Section>
-      </div>
 
-      <Section id="role" aria-labelledby="role-heading" className="scroll-mt-16">
-        <SectionHeader
-          eyebrow="The role"
-          title="Working with the founder, event by event"
-          description="The founder sets the direction for AI Builders. My part is making each event happen: the work before the doors open, the programme on stage, and the help builders need in the room."
-        />
-        <ol className="grid gap-4 md:grid-cols-3">
-          {workStages.map((stage, index) => {
-            const Art = STAGE_ART[index]
-            return (
-              <li key={stage.stage} className="panel flex flex-col rounded-sm">
-                <div className="flex aspect-[16/9] items-center justify-center border-b border-border bg-surface-raised px-12 py-4">
-                  {Art ? <Art className="max-h-full" /> : null}
-                </div>
-                <div className="p-5">
-                  <p className="label-mono text-accent">{stage.stage}</p>
-                  <h3 className="mt-2 font-display text-lg font-semibold text-ink">{stage.title}</h3>
-                  <ul className="mt-4 flex flex-col gap-2.5">
-                    {stage.items.map((item) => (
-                      <li key={item} className="flex gap-2.5 text-sm leading-relaxed text-ink-muted">
-                        <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-      </Section>
-
-      <Section id="events" aria-labelledby="events-heading" className="scroll-mt-16 pt-0">
-        <SectionHeader
-          eyebrow="Event record"
-          title="AI Builders events I have run"
-          description="Newest first, with the role I played and the number of people who checked in."
-        />
-        <ol className="flex flex-col divide-y divide-border rounded-sm border border-border">
-          {events.map((event) => (
-            <li
-              key={event.slug}
-              className="grid gap-3 bg-surface p-5 sm:grid-cols-[8rem_1fr_auto] sm:items-start sm:gap-6"
-            >
-              <time dateTime={event.date} className="label-mono tnum text-ink-muted">
-                {formatDate(event.date)}
-              </time>
-              <div>
-                <h3 className="font-display text-base font-semibold leading-snug text-ink">
-                  {event.name}
-                </h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink-muted">{event.summary}</p>
-                <p className="label-mono mt-3 text-accent">
-                  {event.role}
-                  {event.alsoDid ? (
-                    <span className="text-ink-muted"> · also {event.alsoDid.join(', ').toLowerCase()}</span>
-                  ) : null}
-                  {event.partner ? (
-                    <span className="text-ink-muted"> · with {event.partner}</span>
-                  ) : null}
-                </p>
+          <dl className="mx-auto mt-16 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 sm:grid-cols-4">
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col-reverse bg-black/70 p-5 backdrop-blur">
+                <dt className="mt-1 text-sm text-gray-400">{stat.label}</dt>
+                <dd className="tnum text-3xl font-bold text-white">{stat.value}</dd>
               </div>
-              <p className="label-mono tnum w-fit shrink-0 rounded-sm bg-accent px-2 py-1 text-accent-contrast sm:justify-self-end">
-                {event.checkedIn} checked in
-              </p>
-            </li>
-          ))}
-        </ol>
-      </Section>
+            ))}
+          </dl>
+          <p className="mt-3 text-xs text-gray-500">
+            Luma check-in counts across AI Builders events since {formatDate(first.date)}.
+          </p>
+        </div>
+      </section>
 
-      <Section id="partners" aria-labelledby="partners-heading" className="scroll-mt-16 pt-0">
-        <SectionHeader
-          eyebrow="Partners"
-          title="Companies we have built with"
-          description="Co-hosts and sponsors named on the events above."
-        />
-        <ul className="flex flex-wrap gap-2">
-          {partners.map((partner) => (
-            <li
-              key={partner}
-              className="rounded-full border border-border-strong px-4 py-2 text-sm text-ink"
-            >
-              {partner}
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section className="pt-0">
-        <div className="panel grid gap-8 rounded-sm p-8 sm:p-12 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
-            <h2 className="max-w-2xl font-display text-headline font-semibold text-ink">
-              Want to run a workshop or hackathon with AI Builders?
+      {/* The role: a navy band like "Who We Are", three columns with icon bubbles. */}
+      <section id="role" aria-labelledby="role-heading" className="scroll-mt-16 bg-gray-900/50 py-24">
+        <div className="container">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 id="role-heading" className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Working with the founder
             </h2>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-muted">
-              Partners, speakers and venues: send a note with who you are and what you have in
-              mind, and I will take it to the founder.
+            <p className="mt-4 text-base leading-relaxed text-gray-300">
+              The founder sets the direction for AI Builders. My part is making each event happen:
+              the work before the doors open, the programme on stage, and the help builders need
+              in the room.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <a
-              href={contactHref}
-              className="inline-flex items-center gap-2.5 rounded-sm bg-accent px-5 py-3 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90"
-            >
+
+          <ol className="mt-16 grid gap-12 md:grid-cols-3">
+            {workStages.map((stage, index) => {
+              const Icon = STAGE_ICONS[index] ?? Users
+              return (
+                <li key={stage.stage} className="flex flex-col items-center text-center">
+                  <span className="icon-bubble">
+                    <Icon aria-hidden className="size-5" />
+                  </span>
+                  <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-blue-300">
+                    {stage.stage}
+                  </p>
+                  <h3 className="mt-1 text-lg font-bold text-white">{stage.title}</h3>
+                  <ul className="mt-4 flex max-w-xs flex-col gap-2 text-sm leading-relaxed text-gray-300">
+                    {stage.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+      </section>
+
+      {/* Events: a card grid in the community's card style. */}
+      <section id="events" aria-labelledby="events-heading" className="scroll-mt-16 py-24">
+        <div className="container">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 id="events-heading" className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              AI Builders events I have run
+            </h2>
+            <p className="mt-4 text-base text-gray-300">
+              Hackathons, build nights and workshops, newest first, with the role I played and the
+              people who checked in.
+            </p>
+          </div>
+
+          <ol className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {events.map((event) => (
+              <li
+                key={event.slug}
+                className="flex flex-col rounded-lg border border-gray-700 bg-gray-900 p-6 transition-colors hover:border-gray-500"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <time dateTime={event.date} className="tnum text-sm text-gray-400">
+                    {formatDate(event.date)}
+                  </time>
+                  <span className="tnum rounded-full bg-blue-600/20 px-2.5 py-0.5 text-xs font-semibold text-blue-300">
+                    {event.checkedIn} checked in
+                  </span>
+                </div>
+                <h3 className="mt-4 text-lg font-bold leading-snug text-white">{event.name}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-300">{event.summary}</p>
+                <p className="mt-5 border-t border-gray-800 pt-4 text-sm">
+                  <span className="font-semibold text-white">{event.role}</span>
+                  {event.alsoDid ? (
+                    <span className="text-gray-400"> · also {event.alsoDid.join(', ').toLowerCase()}</span>
+                  ) : null}
+                  {event.partner ? (
+                    <span className="text-gray-400"> · with {event.partner}</span>
+                  ) : null}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section id="partners" aria-labelledby="partners-heading" className="scroll-mt-16 pb-24">
+        <div className="container text-center">
+          <h2 id="partners-heading" className="text-3xl font-bold tracking-tight text-white">
+            Partners we have built with
+          </h2>
+          <p className="mt-4 text-base text-gray-300">Co-hosts and sponsors named on the events above.</p>
+          <ul className="mt-10 flex flex-wrap justify-center gap-3">
+            {partners.map((partner) => (
+              <li
+                key={partner}
+                className="rounded-full border border-gray-700 bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white"
+              >
+                {partner}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Closing call, styled like the community's "Join" band. */}
+      <section className="bg-gray-900/30 py-24">
+        <div className="container text-center">
+          <h2 className="mx-auto max-w-3xl text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            Want to run a workshop or hackathon <span className="text-accent">with AI Builders?</span>
+          </h2>
+          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-gray-300">
+            Partners, speakers and venues: send a note with who you are and what you have in mind,
+            and I will take it to the founder.
+          </p>
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <a href={contactHref} className="btn-primary">
               <Mail aria-hidden className="size-4" />
               {siteConfig.contact.email}
             </a>
-            <a
-              href={siteConfig.emceeUrl}
-              className="inline-flex items-center gap-2 rounded-sm border border-border-strong px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-surface-raised"
-            >
+            <a href={siteConfig.emceeUrl} className="btn-ghost">
               My hosting site
-              <ArrowUpRight aria-hidden className="size-4" />
+              <ArrowRight aria-hidden className="size-4" />
             </a>
           </div>
         </div>
-      </Section>
+      </section>
     </>
   )
 }

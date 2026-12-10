@@ -1,1 +1,73 @@
 @import '../../../packages/ui/src/styles.css';
+
+/*
+  AI Builders theme.
+
+  The shared preset supplies the utility names (bg-surface, text-ink,
+  text-accent, border-border…); this file swaps the values behind them for
+  the look of theaibuilders.dev: black canvas, navy-grey cards, white type,
+  a bright blue accent, Inter throughout. Dark only — the site it matches has
+  no light mode, so :root and .dark carry the same values.
+*/
+:root,
+.dark {
+  --background: 0 0% 0%;
+  --surface: 221 39% 11%; /* #111827 card */
+  --surface-raised: 218 41% 5%; /* gray-900 at 50% over black: section bands */
+  --text-primary: 0 0% 100%;
+  --text-secondary: 218 11% 65%; /* gray-400 */
+  --border-token: 215 28% 17%; /* gray-800 */
+  --border-strong: 217 19% 27%; /* gray-700 */
+  --accent: 212 100% 65%; /* #4a9eff */
+  --accent-soft: 213 97% 78%; /* blue-300, links */
+  --accent-contrast: 0 0% 0%;
+  --grid-line: 215 28% 10%;
+  --radius: 0.5rem;
+  --font-display: var(--font-sans);
+  color-scheme: dark;
+}
+
+@layer utilities {
+  /* Inter everywhere, tight tracking on big headings — no expanded display face. */
+  .font-display {
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-stretch: normal;
+    letter-spacing: -0.025em;
+  }
+
+  /* Small labels: Inter semibold rather than the portfolio's mono telemetry. */
+  .label-mono {
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Rounded card with a gray-700 hairline, no corner ticks. */
+  .panel {
+    background-color: hsl(var(--surface));
+    border: 1px solid hsl(var(--border-strong));
+    border-radius: 0.5rem;
+  }
+
+  .panel::before,
+  .panel::after {
+    content: none;
+  }
+
+  /* Primary action: white on black, 6px corners. */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-white px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-white/90;
+  }
+
+  /* Secondary action: translucent white pill. */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20;
+  }
+
+  /* Icon bubble: blue-600 at 20% behind a blue-400 glyph. */
+  .icon-bubble {
+    @apply grid size-12 place-items-center rounded-full bg-blue-600/20 text-blue-400;
+  }
+}
