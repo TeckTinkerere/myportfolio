@@ -1,378 +1,218 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
-import { EventCard } from '@/components/events/event-card'
-import { LENS_ART } from '@/components/illustrations/art'
-import { CtaLink } from '@/components/layout/cta-link'
-import { Section, SectionHeader } from '@/components/layout/section'
-import { Reveal } from '@/components/motion/reveal'
-import { PrincipleIcon } from '@/components/profile/profile-blocks'
-import { ProjectCard } from '@/components/projects/project-card'
 import { PersonSchema } from '@/components/seo/person-schema'
-import { GridBackdrop, Panel } from '@/components/system/panel'
-import { SystemFieldStage } from '@/components/three/system-field-stage'
-import { SystemFieldStatic } from '@/components/three/system-field-static'
-import { experience, principles } from '@/content/profile'
-import { placements } from '@/content/recognition'
-import { capabilityRoutes, siteConfig } from '@/content/site-config'
-import { getFeaturedEvent, getFeaturedProjects, getPublicProjects } from '@/lib/content/queries'
-import { buildSystemField } from '@/lib/content/system-field'
+import { experience } from '@/content/profile'
+import { siteConfig } from '@/content/site-config'
+import { getFeaturedProjects, getPublicEvidence } from '@/lib/content/queries'
 import { STATUS_LABELS } from '@/lib/content/public-view'
-import type { ProjectStatus } from '@/lib/content/schema'
-import { cn } from '@/lib/utils'
+import type { PortfolioProject } from '@/lib/content/schema'
 
+/**
+ * The homepage is deliberately short and plain: who I am, what I do at work,
+ * three things I built, how to reach me. Everything else (awards, capability
+ * lenses, events, principles) lives on its own page, one click away.
+ */
 export default function HomePage() {
-  // Three projects plus the strongest event record, so the four featured
-  // slots span a product, a platform, a community initiative and
-  // facilitation rather than four of the same thing.
-  const featured = getFeaturedProjects('general', 3)
-  const featuredEvent = getFeaturedEvent()
-  const field = buildSystemField()
+  const projects = getFeaturedProjects('general', 3)
 
   return (
     <>
       <PersonSchema />
-      <Hero field={field} />
-      <Experience />
-      <SelectedWork projects={featured} event={featuredEvent} />
-      <Recognition />
-      <Capabilities />
-      <WorkingStyle />
-      <FinalCta />
+      <Intro />
+      <CurrentRole />
+      <Projects projects={projects} />
+      <Contact />
     </>
   )
 }
 
-function Hero({ field }: { field: ReturnType<typeof buildSystemField> }) {
-  const projects = getPublicProjects()
-
-  // Live status readout, counted from the same data the field is drawn from.
-  const counts = projects.reduce<Record<string, number>>((acc, project) => {
-    acc[project.status] = (acc[project.status] ?? 0) + 1
-    return acc
-  }, {})
-
+function Intro() {
   return (
-    <div className="relative overflow-hidden">
-      <GridBackdrop />
-
-      <Section className="relative pt-12 sm:pt-16">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
-          <div className="hero-seq">
-            <p className="label-mono text-accent">
-              Singapore · Automation · Developer tooling · Full-stack
-            </p>
-
-            <h1 className="mt-6 font-display text-display font-semibold text-ink">
-              {siteConfig.headline}
-            </h1>
-
-            <p className="prose-measure mt-6 text-lg leading-relaxed text-ink-muted">
-              {siteConfig.positioning}
-            </p>
-
-            <div className="mt-9 flex flex-wrap gap-3">
-              <CtaLink href="/work">See selected work</CtaLink>
-              <CtaLink href="/contact" variant="secondary">
-                Get in touch
-              </CtaLink>
-            </div>
-
-            {/* Single source: content/site-config.ts. Never restated. */}
-            <dl className="mt-10 grid max-w-xl gap-4 border-l-2 border-accent/50 pl-4">
-              <div>
-                <dt className="label-mono text-accent">Now</dt>
-                <dd className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                  {siteConfig.status}
-                </dd>
-              </div>
-              <div>
-                <dt className="label-mono text-accent">Happy to talk with</dt>
-                <dd className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                  {siteConfig.openTo}
-                </dd>
-              </div>
-            </dl>
-            <ContactLinks className="mt-5 pl-4" />
-          </div>
-
-          {/*
-            The signature element. Every node is one published project, placed
-            by discipline and coloured by its real status — so it cannot drift
-            from the truth, and it updates itself when the content does.
-          */}
-          {/* Text first on phones too: someone who just met me should see who I am
-              before the visual. */}
-          {/* Archived work stays on /work but is left out of the headline readout. */}
-          <SystemFieldStage
-            data={field}
-            activeCount={projects.length - (counts.archived ?? 0)}
-            rows={Object.entries(counts)
-              .filter(([status]) => status !== 'archived')
-              .sort((a, b) => b[1] - a[1])
-              .map(([status, count]) => ({
-                status: status as ProjectStatus,
-                label: STATUS_LABELS[status as ProjectStatus],
-                count,
-              }))}
-          >
-            <SystemFieldStatic data={field} />
-          </SystemFieldStage>
+    <section className="container pb-16 pt-12 sm:pb-24 sm:pt-20">
+      <div className="grid items-end gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+        <div>
+          <h1 className="max-w-3xl font-display text-display font-semibold text-ink">
+            I’m Mohamed Aslam. I make automation that tells you when it breaks.
+          </h1>
+          <p className="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted sm:text-xl">
+            I’m an IT student at Singapore Polytechnic, interning at OCBC. Outside work I
+            build developer tools and small web products, and I help run AI build
+            workshops and hackathons in Singapore.
+          </p>
+          <p className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-base">
+            <TextLink href="/work">See my work</TextLink>
+            <TextLink href="/events">Events I’ve hosted</TextLink>
+            <TextLink href={`mailto:${siteConfig.contact.email}`}>Email me</TextLink>
+          </p>
         </div>
-      </Section>
-    </div>
-  )
-}
 
-/** The direct routes, for someone who just met me and wants to connect. */
-function ContactLinks({ className }: { className?: string }) {
-  const links = [
-    { label: 'LinkedIn', href: siteConfig.contact.linkedin },
-    { label: 'GitHub', href: siteConfig.contact.github },
-    { label: 'Email', href: `mailto:${siteConfig.contact.email}` },
-  ]
-
-  return (
-    <ul className={cn('flex flex-wrap gap-x-5 gap-y-2', className)}>
-      {links.map((link) => (
-        <li key={link.label}>
-          <a
-            href={link.href}
-            {...(link.href.startsWith('http')
-              ? { target: '_blank', rel: 'noopener noreferrer' }
-              : {})}
-            className="label-mono inline-flex items-center gap-1 text-ink underline-offset-4 hover:text-accent hover:underline"
-          >
-            {link.label}
-            <ArrowUpRight aria-hidden className="size-3.5" />
-          </a>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function Capabilities() {
-  return (
-    <Section aria-labelledby="capabilities-heading" className="pt-4">
-      <h2 id="capabilities-heading" className="sr-only">
-        What I work on
-      </h2>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {capabilityRoutes.map((route, index) => {
-          const Art = LENS_ART[route.lens]
-          return (
-            <li key={route.href}>
-              <Reveal delay={index * 60} className="h-full">
-                <Link
-                  href={route.href}
-                  className="panel group flex h-full flex-col rounded-sm transition-colors hover:border-border-strong"
-                >
-                  <div className="flex aspect-[3/2] items-center justify-center overflow-hidden border-b border-border bg-surface-raised px-8 py-5">
-                    {Art ? (
-                      <Art className="max-h-full transition-transform duration-500 group-hover:scale-[1.05]" />
-                    ) : null}
-                  </div>
-                  <div className="flex flex-1 items-end justify-between gap-3 p-4">
-                    <div>
-                      <h3 className="text-sm font-semibold text-ink">{route.label}</h3>
-                      <p className="mt-1 text-sm text-ink-muted">{route.tagline}</p>
-                    </div>
-                    <span
-                      aria-hidden
-                      className="text-accent transition-transform group-hover:translate-x-0.5"
-                    >
-                      →
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            </li>
-          )
-        })}
-      </ul>
-    </Section>
-  )
-}
-
-function SelectedWork({
-  projects,
-  event,
-}: {
-  projects: ReturnType<typeof getFeaturedProjects>
-  event?: ReturnType<typeof getFeaturedEvent>
-}) {
-  return (
-    <Section aria-labelledby="work-heading">
-      <SectionHeader
-        eyebrow="Selected work"
-        title="Built, measured, and put in front of people"
-        description="Developer tooling, two full-stack products, and the largest room I have hosted."
-        action={
-          <Link
-            href="/work"
-            className="label-mono text-accent underline-offset-4 hover:underline"
-          >
-            View all work →
-          </Link>
-        }
-      />
-      <div className="grid gap-4 md:grid-cols-2">
-        {projects.map((project, index) => (
-          <Reveal key={project.slug} delay={index * 70}>
-            <ProjectCard project={project} />
-          </Reveal>
-        ))}
-        {event ? (
-          <Reveal delay={projects.length * 70}>
-            <EventCard event={event} />
-          </Reveal>
-        ) : null}
+        <figure className="w-full max-w-sm lg:justify-self-end">
+          <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-surface-raised">
+            <Image
+              src="/images/events/facilitating.jpg"
+              alt={`${siteConfig.name} speaking at an AI build workshop`}
+              fill
+              priority
+              sizes="(max-width: 1024px) 24rem, 24rem"
+              className="object-cover object-top"
+            />
+          </div>
+          <figcaption className="mt-3 text-sm text-ink-muted">
+            Facilitating at an AI build workshop.
+          </figcaption>
+        </figure>
       </div>
-    </Section>
+    </section>
   )
 }
 
-/** Current role first: the strongest single piece of evidence on the site. */
-function Experience() {
+function CurrentRole() {
   const current = experience[0]
   if (!current) return null
 
   return (
-    <Section aria-labelledby="experience-heading" className="pt-0">
-      <Panel designation="Current role" meta={current.timeframe}>
-        <div className="p-6">
-          <h2 id="experience-heading" className="font-display text-2xl font-semibold text-ink">
-            {current.role}
-            <span className="text-ink-muted"> · {current.organisation}</span>
+    <section aria-labelledby="role-heading" className="border-t border-border">
+      <div className="container grid gap-8 py-16 sm:py-20 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <div>
+          <h2 id="role-heading" className="font-display text-title font-semibold text-ink">
+            Right now
           </h2>
-          <p className="prose-measure mt-3 leading-relaxed text-ink-muted">{current.summary}</p>
+          <p className="mt-2 text-sm text-ink-muted">
+            {current.role}, {current.organisation}
+            <br />
+            {current.timeframe}
+          </p>
+        </div>
+
+        <div className="max-w-2xl">
+          <p className="text-lg leading-relaxed text-ink">{current.summary}</p>
           {current.highlights.length > 0 ? (
-            <ul className="mt-5 grid gap-3 text-sm leading-relaxed text-ink sm:grid-cols-3">
+            <ul className="mt-6 list-disc space-y-3 pl-5 leading-relaxed text-ink-muted marker:text-accent">
               {current.highlights.slice(0, 3).map((item) => (
-                <li key={item} className="border-l-2 border-accent/50 pl-3">
-                  {item}
-                </li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
           ) : null}
-          <div className="mt-6">
-            <CtaLink href="/resume" variant="secondary">
-              Full experience
-            </CtaLink>
-          </div>
+          <p className="mt-8">
+            <TextLink href="/resume">Full résumé</TextLink>
+          </p>
         </div>
-      </Panel>
-    </Section>
+      </div>
+    </section>
   )
 }
 
-/**
- * The evidence strip renders qualitative proof, not metrics: no metric in
- * the content set currently passes verification, and an unsourced number is
- * worse than none.
- */
-function Recognition() {
-  if (placements.length === 0) return null
-
+function Projects({ projects }: { projects: PortfolioProject[] }) {
   return (
-    <Section aria-labelledby="recognition-heading" className="pt-0">
-      <Panel designation="Third-party recognition" meta="Verified">
-        <h2 id="recognition-heading" className="sr-only">
-          Recognition
-        </h2>
-        <ul className="grid gap-px bg-border sm:grid-cols-3">
-          {placements.map((item) => (
-            <li key={item.slug} className="flex flex-col bg-surface">
-              {item.image ? (
-                <div className="relative aspect-[4/3] overflow-hidden border-b border-border bg-surface-raised">
-                  <Image
-                    src={item.image.src}
-                    alt={item.image.alt}
-                    fill
-                    sizes="(max-width: 640px) 100vw, 33vw"
-                    className="object-contain p-3"
-                  />
-                </div>
-              ) : null}
-              <div className="p-5">
-                <p className="font-display text-2xl font-semibold text-accent">
-                  {item.placement}
-                </p>
-                <p className="mt-2 text-sm font-medium leading-snug text-ink">
-                  {item.title}
-                </p>
-                <p className="label-mono tnum mt-2 text-ink-muted">
-                  {item.issuer} · {item.date.slice(0, 4)}
-                </p>
-              </div>
-            </li>
+    <section aria-labelledby="projects-heading" className="border-t border-border">
+      <div className="container py-16 sm:py-20">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <h2 id="projects-heading" className="font-display text-title font-semibold text-ink">
+            Things I’ve built
+          </h2>
+          <TextLink href="/work">All work</TextLink>
+        </div>
+
+        <ul className="mt-8 divide-y divide-border border-y border-border">
+          {projects.map((project) => (
+            <ProjectRow key={project.slug} project={project} />
           ))}
         </ul>
-      </Panel>
-    </Section>
+      </div>
+    </section>
   )
 }
 
-function WorkingStyle() {
+function ProjectRow({ project }: { project: PortfolioProject }) {
+  // The first public link that is not the case study itself: source or live site.
+  const external = getPublicEvidence(project).find((link) => /^https?:\/\//.test(link.href))
+
   return (
-    <Section aria-labelledby="style-heading">
-      <SectionHeader
-        eyebrow="How I work"
-        title="Build it, then make it run"
-      />
-      {/* Numbered because this genuinely is a sequence — each step depends on
-          the one before it. Nothing else on the page is numbered. */}
-      <ol className="grid gap-4 sm:grid-cols-3">
-        {principles.map((principle, index) => (
-          <Reveal as="li" key={principle.title} delay={index * 70}>
-            <Panel className="h-full" designation={`Step ${index + 1}`}>
-              <div className="p-5">
-                <PrincipleIcon index={index} />
-                <h3 className="text-base font-semibold text-ink">{principle.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                  {principle.body}
-                </p>
-              </div>
-            </Panel>
-          </Reveal>
-        ))}
-      </ol>
-    </Section>
+    <li className="grid gap-3 py-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
+      <div>
+        <h3 className="font-display text-2xl font-semibold text-ink">
+          <Link
+            href={`/work/${project.slug}`}
+            className="underline-offset-4 hover:text-accent hover:underline"
+          >
+            {project.title}
+          </Link>
+        </h3>
+        <p className="mt-1 text-sm text-ink-muted">
+          {STATUS_LABELS[project.status]} · {project.timeframeLabel}
+        </p>
+      </div>
+
+      <div className="max-w-2xl">
+        <p className="text-lg leading-relaxed text-ink">{project.oneLiner}</p>
+        <p className="mt-2 text-sm text-ink-muted">{project.role}</p>
+        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <TextLink href={`/work/${project.slug}`}>How I built it</TextLink>
+          {external ? (
+            <TextLink href={external.href}>
+              {external.type === 'repository' ? 'Source' : 'Live site'}
+            </TextLink>
+          ) : null}
+        </p>
+      </div>
+    </li>
   )
 }
 
-function FinalCta() {
+function Contact() {
   return (
-    <Section aria-labelledby="cta-heading">
-      <Panel designation="Get in touch" className="relative overflow-hidden">
-        <div className="grid sm:grid-cols-[1fr_16rem] lg:grid-cols-[1fr_20rem]">
-          <div className="p-8 sm:p-12">
-            <h2
-              id="cta-heading"
-              className="max-w-2xl font-display text-headline font-semibold text-ink"
-            >
-              Working on tooling, automation or AI systems? I would like to hear about it.
-            </h2>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <CtaLink href="/contact">Get in touch</CtaLink>
-              <CtaLink href={siteConfig.contact.linkedin} variant="secondary">
-                Connect on LinkedIn
-              </CtaLink>
-            </div>
-          </div>
-          <div className="relative min-h-[18rem] border-t border-border sm:border-l sm:border-t-0">
-            <Image
-              src="/images/events/facilitating.jpg"
-              alt={`${siteConfig.name} speaking at a technology workshop`}
-              fill
-              sizes="(max-width: 640px) 100vw, 20rem"
-              className="object-cover object-top"
-            />
-          </div>
-        </div>
-      </Panel>
-    </Section>
+    <section aria-labelledby="contact-heading" className="border-t border-border">
+      <div className="container py-20 sm:py-28">
+        <h2 id="contact-heading" className="max-w-2xl font-display text-headline font-semibold text-ink">
+          Working on tooling, automation or AI systems? I’d like to hear about it.
+        </h2>
+        <p className="mt-8">
+          <a
+            href={`mailto:${siteConfig.contact.email}`}
+            className="break-all font-display text-xl text-accent underline decoration-accent/40 underline-offset-8 hover:decoration-accent sm:text-3xl"
+          >
+            {siteConfig.contact.email}
+          </a>
+        </p>
+        <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-base">
+          <TextLink href={siteConfig.contact.linkedin}>LinkedIn</TextLink>
+          <TextLink href={siteConfig.contact.github}>GitHub</TextLink>
+          <TextLink href="/contact">Contact form</TextLink>
+        </p>
+      </div>
+    </section>
+  )
+}
+
+/** Plain underlined link. External targets open in a new tab and say so. */
+function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const className =
+    'inline-flex items-center gap-1 font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent'
+
+  if (/^https?:\/\//.test(href)) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+        {children}
+        <ArrowUpRight aria-hidden className="size-3.5" />
+        <span className="sr-only">(opens in a new tab)</span>
+      </a>
+    )
+  }
+
+  if (href.startsWith('mailto:')) {
+    return (
+      <a href={href} className={className}>
+        {children}
+      </a>
+    )
+  }
+
+  return (
+    <Link href={href} className={className}>
+      {children}
+      <ArrowRight aria-hidden className="size-3.5" />
+    </Link>
   )
 }
