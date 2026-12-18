@@ -40,7 +40,7 @@ export const hostedRooms: HostedRoom[] = [
     organiser: 'AI Singapore',
     date: '2025-04-15',
     role: 'Student facilitator',
-    line: 'Guided youth teams through AI projects. Placed 3rd for leadership and facilitation.',
+    line: 'Guided youth teams through AI projects, after training as a student facilitator.',
     art: 'community',
   },
 ]

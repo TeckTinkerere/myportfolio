@@ -51,10 +51,9 @@ const SKILL_LEVELS = [
 ] as const
 
 export default function ResumePage() {
-  // Competitive placings only, best first. Course completions stay on /about.
-  const placements = getRecognition()
-    .filter((item) => item.placement)
-    .sort((a, b) => parseInt(a.placement!, 10) - parseInt(b.placement!, 10))
+  // Competition results only, worded as on the certificate. Everything else
+  // stays on /about.
+  const placements = getRecognition().filter((item) => item.placement)
 
   return (
     <div className="resume">
@@ -188,7 +187,7 @@ export default function ResumePage() {
             </Link>
           </div>
           <div>
-            <Heading id="awards-heading" eyebrow="Recognition" title="Competition placings" />
+            <Heading id="awards-heading" eyebrow="Recognition" title="Competitions" />
             <ul className="space-y-3">
               {placements.map((item) => (
                 <li key={item.slug} className="panel rounded-sm p-4 print:border-0 print:p-0">

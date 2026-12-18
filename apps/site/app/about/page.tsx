@@ -31,11 +31,10 @@ const BIO_ICONS = [Activity, Gauge, Presentation] as const
 const BIO_TITLES = ['Reliability first', 'Measured, not claimed', 'Explaining it to a room']
 
 export default function AboutPage() {
-  const recognition = getRecognition()
-  const placements = recognition
-    .filter((item) => item.placement)
-    .sort((a, b) => parseInt(a.placement!, 10) - parseInt(b.placement!, 10))
-  const certifications = recognition.filter((item) => !item.placement)
+  // Competition results first, then everything else newest first.
+  const recognition = getRecognition().sort(
+    (a, b) => Number(Boolean(b.placement)) - Number(Boolean(a.placement)),
+  )
 
   const projects = getPublicProjects()
   const events = getPublicEvents()
@@ -159,40 +158,25 @@ export default function AboutPage() {
       </Section>
 
       <Section aria-label="Recognition" id="recognition" className="pb-0">
-        <SectionHeader eyebrow="Recognition" title="Awards and certifications" />
+        <SectionHeader
+          eyebrow="Certificates"
+          title="Hackathons, programmes and courses"
+          description="Each card says what its certificate says."
+        />
 
-        <ol className="grid gap-4 sm:grid-cols-3">
-          {placements.map((item) => (
-            <li key={item.slug} className="panel flex flex-col rounded-sm">
-              <div className="relative">
-                <CertificateImage image={item.image} />
-                <span className="absolute left-3 top-3 flex size-10 items-center justify-center rounded-full bg-accent font-display text-lg font-semibold text-accent-contrast shadow">
-                  {item.placement!.split(' ')[0]}
-                </span>
-              </div>
-              <div className="p-5">
-                <p className="font-display text-xl font-semibold text-accent">{item.placement}</p>
-                <p className="mt-1.5 text-sm font-medium leading-snug text-ink">{item.title}</p>
-                <p className="label-mono tnum mt-2 text-ink-muted">
-                  {item.issuer} · {item.date.slice(0, 4)}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        {/* Course completions, kept visually subordinate to the placements so
-            an attendance certificate never reads as an award: smaller, no
-            placement line, and after the awards. */}
-        <h3 className="label-mono mt-10 text-ink-muted">Certifications</h3>
-        <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {certifications.map((item) => (
+        {/* One grid for everything. A competition result is named exactly as
+            the certificate words it, and nothing else is styled as an award. */}
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {recognition.map((item) => (
             <li
               key={item.slug}
               className="flex flex-col overflow-hidden rounded-sm border border-border bg-surface"
             >
               <CertificateImage image={item.image} />
               <div className="p-3">
+                {item.placement ? (
+                  <p className="text-sm font-semibold text-accent">{item.placement}</p>
+                ) : null}
                 <p className="text-xs font-medium leading-snug text-ink">{item.title}</p>
                 <p className="tnum mt-1 text-[0.7rem] text-ink-muted">
                   {item.issuer} · {item.date.slice(0, 4)}

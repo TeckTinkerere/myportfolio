@@ -205,7 +205,7 @@ export default function AcademicsPage() {
               Events, workshops and hackathons
             </CtaLink>
             <CtaLink href="/about#recognition" variant="secondary" className="self-start">
-              Awards and recognition
+              Certificates
             </CtaLink>
           </div>
         </div>
